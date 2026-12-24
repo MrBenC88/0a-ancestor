@@ -75,7 +75,7 @@ Status: implemented (macOS acceptance checks pending) · Owner: Ben · Updated: 
 │   │   ├── new-project      # scaffold per-repo files
 │   │   ├── index-repos      # write ~/dev/REPOS.md
 │   │   ├── gen-agents       # canonical agents -> per-tool copies
-│   │   ├── fetch-skills     # skills/external.txt -> external/ (gitignored)
+│   │   ├── fetch-skills     # refresh external/ from skills/external.txt
 │   │   ├── link-skills      # skills/ + company/skills/ -> each tool's skills dir
 │   │   ├── k8s-summary      # pods/events/restarts, summarized
 │   │   ├── logs-errors      # recent error lines, grouped + counted
@@ -145,7 +145,7 @@ Steps:
 
 1. Resolve `DEV_DIR` as the parent of the repo (default `~/dev`).
 2. Symlink `~/dev/AGENTS.md` and `~/dev/CLAUDE.md` into the repo.
-3. Run `scripts/fetch-skills` (third-party packs pinned in `skills/external.txt`), then `scripts/link-skills`: link `skills/*`, `company/skills/*` and the fetched packs into each tool's user-level skills dir that exists or is configured: `~/.claude/skills`, `~/.codex/skills`, `~/.agents/skills`.
+3. Run `scripts/link-skills`: link `skills/*`, `company/skills/*` and the third-party packs in `external/` into each tool's user-level skills dir that exists or is configured: `~/.claude/skills`, `~/.codex/skills`, `~/.agents/skills`.
 4. Run `scripts/gen-agents` to write per-tool agent files from `agents/` and `company/agents/` (`~/.claude/agents/`, `~/.codex/agents/`).
 5. Shell: append **one guarded line** to `~/.zshrc` if absent:
    `[ -f "$HOME/dev/0a-ancestor/shell/init.zsh" ] && source "$HOME/dev/0a-ancestor/shell/init.zsh"`
@@ -473,7 +473,7 @@ Constraints for all phases:
 - No company names, URLs or credentials anywhere in tracked files. Examples and docs always use the placeholder `<company-tag>`, never a real tag. The real value lives only in `shell/local.zsh` and `me/context.md`.
 - Add a pre-commit hook (installed by bootstrap) that blocks a commit if any staged file contains the configured `COMPANY_TAG` or a hostname listed in `local.zsh`.
 - Scripts stay bash 3.2-compatible (macOS `/bin/bash`): no associative arrays, `mapfile` or `wait -n`.
-- Third-party skills (e.g. `caveman`, `vercel-react-best-practices`) are rewritten in our own words to our format, not vendored; credit the original in a one-line note at the end of the skill. Large packs that are used as-is (`pstack`, `mattpocock`) are not copied either: `skills/external.txt` pins a commit and `scripts/fetch-skills` fetches it into gitignored `external/`.
+- Third-party skills (e.g. `caveman`, `vercel-react-best-practices`) are rewritten in our own words to our format, not vendored; credit the original in a one-line note at the end of the skill. Large packs that are used as-is (`pstack`, `mattpocock`) are the exception: they are committed unmodified, with their license, in `external/<pack>/`. `skills/external.txt` pins the upstream commit and `scripts/fetch-skills` refreshes the copy; never edit it by hand.
 
 ---
 

@@ -81,7 +81,7 @@ company_tag() {
   printf '%s' "$t"
 }
 
-# external_packs -> `name | repo | commit | paths | skill dirs` lines of skills/external.txt.
+# external_packs -> `name | repo | commit | paths | skill dirs | drop` lines of skills/external.txt.
 external_packs() {
   [ -f "$EXTERNAL_SKILLS" ] || return 0
   grep -vE '^[[:space:]]*(#|$)' "$EXTERNAL_SKILLS" || true

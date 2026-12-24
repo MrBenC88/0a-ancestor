@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# desc: link skills/, company/skills/ and fetched skill packs into each agent tool's skills dir
+# desc: link skills/, company/skills/ and external/ skill packs into each agent tool's skills dir
 # Usage: link-skills [--check] [--dry-run]
 #
 # Links every skills/<name>/ and company/skills/<name>/ that has a SKILL.md
@@ -7,7 +7,7 @@
 #   ~/.claude/skills  ~/.codex/skills  ~/.agents/skills
 # A tool counts as present when its base dir (~/.claude, ~/.codex, ~/.agents)
 # exists. Extra base dirs can be listed in shell/local.zsh as SKILL_HOMES="...".
-# Then links the packs that fetch-skills put in external/ (see skills/external.txt).
+# Then links the third-party packs in external/ (see skills/external.txt).
 # A pack skill whose name is already taken is linked as <pack>-<skill>.
 # Dangling links that point into this repo are removed. Idempotent.
 set -euo pipefail
@@ -51,7 +51,7 @@ for src in "$ANCESTOR"/skills/*/ "$ANCESTOR"/company/skills/*/; do
   done
 done
 
-while IFS='|' read -r pack _repo _sha _paths dirs <&3; do
+while IFS='|' read -r pack _repo _sha _paths dirs _drop <&3; do
   pack="${pack// /}"
   for d in $dirs; do
     for src in "$ANCESTOR/external/$pack/$d"/*/; do

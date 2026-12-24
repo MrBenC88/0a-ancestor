@@ -22,7 +22,7 @@ One line per skill. Maintained by /create-skill. Company skills are indexed in `
 
 ## Third-party packs
 
-Fetched by `scripts/fetch-skills` at the commits pinned in `skills/external.txt`; not edited here. Our own skills win a name clash, then `mattpocock`, then `pstack`; the loser is linked as `<pack>-<skill>`.
+Committed unmodified in `external/`, at the commits pinned in `skills/external.txt`; refresh with `scripts/fetch-skills --update`, never edit by hand. Our own skills win a name clash, then `mattpocock`, then `pstack`; the loser is linked as `<pack>-<skill>`.
 
 | Pack | Start with | Skills |
 | --- | --- | --- |

@@ -1,14 +1,15 @@
 #!/usr/bin/env bash
-# desc: fetch third-party skill packs (skills/external.txt) at their pinned commits
+# desc: refresh the third-party skill packs in external/ from skills/external.txt
 # Usage: fetch-skills [--check | --dry-run | --update]
 #
-# Checks out each pack listed in skills/external.txt into external/<name>/
-# (gitignored). Needs network only when a pack is missing or its pin changed.
-# Run link-skills afterwards (bootstrap.sh does both).
+# Copies each pack listed in skills/external.txt into external/<name>/, which is
+# committed; external/<name>/.commit records the upstream commit. Needs network
+# only when a pack is missing or its pin changed. Replaces the pack's whole
+# directory, so never edit it by hand. Run link-skills afterwards.
 #   --check     report packs that are missing or off their pin; change nothing
 #   --dry-run   print what would be fetched
 #   --update    move every pin to the latest upstream commit, then fetch.
-#               Review the upstream changes before committing the new pins.
+#               Review the diff before committing it.
 set -euo pipefail
 . "$(dirname "$0")/lib/common.sh"
 
@@ -26,22 +27,25 @@ done
 [ $((CHECK + DRY_RUN + UPDATE)) -le 1 ] || die "use only one of --check, --dry-run, --update"
 need git
 
-# fetch_pack NAME REPO SHA PATHS -> external/NAME checked out at SHA.
+work="$(mktemp -d)"; trap 'rm -rf "$work"' EXIT
+
+# fetch_pack NAME REPO SHA PATHS DROP -> external/NAME replaced by PATHS at SHA.
 fetch_pack() {
-  local dir="$ANCESTOR/external/$1" p
+  local dir="$ANCESTOR/external/$1" src="$work/$1" p
   local paths=()
   for p in $4; do paths+=("$p"); done
-  [ -d "$dir/.git" ] || git init -q "$dir" || return 1
-  git -C "$dir" config remote.origin.url "$2" &&
-    git -C "$dir" config remote.origin.promisor true &&
-    git -C "$dir" config remote.origin.partialclonefilter blob:none &&
-    git -C "$dir" sparse-checkout set --cone "${paths[@]}" &&
-    git -C "$dir" fetch -q --depth 1 --filter=blob:none origin "$3" &&
-    git -C "$dir" -c advice.detachedHead=false checkout -q --detach "$3"
+  git init -q "$src" &&
+    git -C "$src" remote add origin "$2" &&
+    git -C "$src" fetch -q --depth 1 origin "$3" &&
+    git -C "$src" checkout -q "$3" -- "${paths[@]}" || return 1
+  for p in $5; do rm -rf "${src:?}/$p"; done
+  rm -rf "$src/.git"
+  printf '%s\n' "$3" > "$src/.commit"
+  mkdir -p "$ANCESTOR/external" && rm -rf "$dir" && mv "$src" "$dir"
 }
 
 n_ok=0
-while IFS='|' read -r name repo sha paths _dirs <&3; do
+while IFS='|' read -r name repo sha paths _dirs drop <&3; do
   name="${name// /}"; repo="${repo// /}"; sha="${sha// /}"
   if [ "$UPDATE" = 1 ]; then
     new="$(git ls-remote "$repo" HEAD | cut -f1)"
@@ -54,16 +58,14 @@ while IFS='|' read -r name repo sha paths _dirs <&3; do
       sha="$new"
     fi
   fi
-  # .git check matters: without it rev-parse would answer for 0a-ancestor itself.
-  if [ -d "$ANCESTOR/external/$name/.git" ] &&
-     [ "$(git -C "$ANCESTOR/external/$name" rev-parse -q --verify HEAD 2>/dev/null)" = "$sha" ]; then
+  if [ "$(cat "$ANCESTOR/external/$name/.commit" 2>/dev/null)" = "$sha" ]; then
     n_ok=$((n_ok + 1)); continue
   fi
   if [ "$CHECK" = 1 ]; then
     err "skill pack not at its pin: $name (run fetch-skills)"; N_PROBLEMS=$((N_PROBLEMS + 1))
   elif [ "$DRY_RUN" = 1 ]; then
     dim "would fetch $name @ ${sha:0:12} from $repo"
-  elif fetch_pack "$name" "$repo" "$sha" "$paths"; then
+  elif fetch_pack "$name" "$repo" "$sha" "$paths" "${drop:-}"; then
     ok "fetched $name @ ${sha:0:12}"; N_LINKED=$((N_LINKED + 1))
   else
     err "$name: fetch failed ($repo)"; N_PROBLEMS=$((N_PROBLEMS + 1))

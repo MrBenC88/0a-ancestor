@@ -39,7 +39,7 @@ Hand-written skills must still have: frontmatter `name` + one-sentence `descript
 
 ### Third-party skill pack
 
-Add a line to `skills/external.txt` (repo, pinned commit, paths, skill dirs), run `fetch-skills && link-skills`, and list it in `skills/INDEX.md`. `fetch-skills --update` moves the pins to the latest upstream; skills are instructions agents follow, so read the upstream diff before committing new pins.
+Add a line to `skills/external.txt` (repo, pinned commit, paths, skill dirs), run `fetch-skills && link-skills`, and list it in `skills/INDEX.md`. Include the license file in the paths. `fetch-skills --update` moves the pins to the latest upstream and refreshes `external/`; skills are instructions agents follow, so read the diff before committing. Never edit `external/` by hand.
 
 ## Agent
 

@@ -13,9 +13,6 @@ shell/local.zsh
 company/**
 !company/.gitkeep
 
-# Third-party skill packs, fetched by scripts/fetch-skills
-external/
-
 # Anything marked local, and env files
 *.local.*
 .env*
