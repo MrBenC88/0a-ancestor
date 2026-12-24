@@ -24,9 +24,10 @@ Then fill `me/context.md` (company values) and `me/onboarding.md` during week on
 | --- | --- |
 | `AGENTS.md`, `CLAUDE.md` | Global agent rules, linked into `~/dev/` |
 | `skills/` | Portable `SKILL.md` skills, linked into each tool's skills dir |
+| `skills/external.txt` | Pinned third-party skill packs (pstack, Matt Pocock), fetched by `fetch-skills` |
 | `agents/` | Canonical agent definitions; `gen-agents` writes Claude and Codex copies |
 | `models.md` | Tier → model map (one-line edit to change models) |
-| `scripts/` | `gpa`, `gst-all`, `gclean`, `new-project`, `index-repos`, `gen-agents`, `link-skills`, `k8s-summary`, `logs-errors` |
+| `scripts/` | `gpa`, `gst-all`, `gclean`, `new-project`, `index-repos`, `gen-agents`, `fetch-skills`, `link-skills`, `k8s-summary`, `logs-errors` |
 | `shell/` | zsh config, sourced via one line in `~/.zshrc` |
 | `templates/` | Per-repo `AGENTS.md`, `SPEC.md`, `CHANGELOG.md`, `DECISIONS.md`, handoff note |
 | `me/` | Personal templates: worklog, brag doc, onboarding, people, context |

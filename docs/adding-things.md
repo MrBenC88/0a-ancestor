@@ -37,6 +37,10 @@ Always via `/create-skill`. It decides generic vs company vs mixed, scaffolds `S
 
 Hand-written skills must still have: frontmatter `name` + one-sentence `description`, body ≤ ~150 lines, no hardcoded company values (read `me/context.md`), and a closing **Output** section.
 
+### Third-party skill pack
+
+Add a line to `skills/external.txt` (repo, pinned commit, paths, skill dirs), run `fetch-skills && link-skills`, and list it in `skills/INDEX.md`. `fetch-skills --update` moves the pins to the latest upstream; skills are instructions agents follow, so read the upstream diff before committing new pins.
+
 ## Agent
 
 Always via `/create-agent`. Canonical file in `agents/<name>.md` with frontmatter `name`, `description`, `tier`, `tools`, `output`; then `gen-agents`. Never edit the generated copies in `~/.claude/agents` or `~/.codex/agents`.

@@ -10,6 +10,7 @@ DEV_DIR="${DEV_DIR:-$(cd "$ANCESTOR/.." && pwd -P)}"
 ANCESTOR_NAME="$(basename "$ANCESTOR")"
 LOCAL_ZSH="$ANCESTOR/shell/local.zsh"
 CONTEXT_MD="$ANCESTOR/me/context.md"
+EXTERNAL_SKILLS="$ANCESTOR/skills/external.txt"
 
 # --- colors ------------------------------------------------------------------
 if [ -t 1 ] && [ -z "${NO_COLOR:-}" ]; then
@@ -78,6 +79,12 @@ company_tag() {
   [ -n "$t" ] || t="$(local_var COMPANY_TAG)"
   [ -n "$t" ] || t="$(context_var company_tag)"
   printf '%s' "$t"
+}
+
+# external_packs -> `name | repo | commit | paths | skill dirs` lines of skills/external.txt.
+external_packs() {
+  [ -f "$EXTERNAL_SKILLS" ] || return 0
+  grep -vE '^[[:space:]]*(#|$)' "$EXTERNAL_SKILLS" || true
 }
 
 # --- repos -------------------------------------------------------------------

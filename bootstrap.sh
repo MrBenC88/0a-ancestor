@@ -85,6 +85,7 @@ ensure_link "$ANCESTOR/CLAUDE.md" "$DEV_DIR/CLAUDE.md"
 
 # --- 3. skills -----------------------------------------------------------------
 step "Skills"
+sub_script fetch-skills
 sub_script link-skills
 
 # --- 4. agents -----------------------------------------------------------------
