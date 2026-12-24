@@ -21,6 +21,8 @@ Applies to every repo under `$DEV_DIR` (default `~/dev`). A repo's own `AGENTS.m
 
 After finishing any task, ask: is this reusable? If the prompt, command or procedure could recur, capture it — create a skill (a procedure) with `/create-skill` or an agent (a role) with `/create-agent` in the same session. Don't ask first; tell the user in one line what you added and where.
 
+This covers everyday prompting too, in any repo: watch for prompts, corrections or workflows the user repeats. Always save to `0a-ancestor`, never the repo you happen to be in, with that project's names, paths and data stripped out (it is public). If `0a-ancestor` isn't available (e.g. a cloud session), attach or clone it; if you can't, give the user the finished `SKILL.md`. Skip one-offs. Pushing still needs confirmation.
+
 Decide where it goes:
 - **Generic** (would work at any company): write it in generalized form, with no company names, URLs, project keys or internal tool names. Company values are read from `me/context.md` at runtime. Save to `skills/<name>/` or `agents/<name>.md`.
 - **Company-specific** (depends on internal tools, services or conventions): append `-<COMPANY_TAG>` to the name (e.g. `deploy-<company-tag>`, `oncall-<company-tag>`). Save to `company/skills/<name>-<tag>/` or `company/agents/<name>-<tag>.md`, which are never committed.
